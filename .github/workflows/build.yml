@@ -1,0 +1,22 @@
+name: build float ball
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: |
+          mkdir -p out
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -target arm64-apple-ios13.0.0 \
+            -dynamiclib -fPIC -fobjc-arc \
+            -framework UIKit -framework Foundation \
+            src/float.m -o out/floatball.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: floatball
+          path: out/floatball.dylib
