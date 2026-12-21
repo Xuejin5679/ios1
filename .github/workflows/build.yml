@@ -1,22 +1,48 @@
 name: build float ball
+
 on:
   workflow_dispatch:
+
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - name: 拉取代码
+        uses: actions/checkout@v4
 
-      - run: |
+      - name: 检查源码
+        run: |
+          ls -la
+          ls -la src
+          test -f src/float.m
+
+      - name: 查看编译环境
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: 编译 dylib
+        run: |
           mkdir -p out
           xcrun --sdk iphoneos clang \
             -arch arm64 \
             -target arm64-apple-ios13.0.0 \
-            -dynamiclib -fPIC -fobjc-arc \
-            -framework UIKit -framework Foundation \
-            src/float.m -o out/floatball.dylib
+            -dynamiclib \
+            -fPIC \
+            -fobjc-arc \
+            -framework UIKit \
+            -framework Foundation \
+            src/float.m \
+            -o out/floatball.dylib
 
-      - uses: actions/upload-artifact@v4
+      - name: 检查产物
+        run: |
+          file out/floatball.dylib
+          lipo -info out/floatball.dylib
+
+      - name: 上传下载包
+        uses: actions/upload-artifact@v4
         with:
           name: floatball
           path: out/floatball.dylib
+          if-no-files-found: error
